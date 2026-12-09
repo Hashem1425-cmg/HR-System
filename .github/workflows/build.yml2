@@ -1,0 +1,30 @@
+name: Build EXE for Windows
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Nativefier
+        run: npm install -g nativefier
+
+      - name: Build EXE from Website
+        run: npx nativefier --name "HR System" --platform windows --arch x64 --out dist "https://prismatic-beijinho-185d8f.netlify.app"
+
+      - name: Upload EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: HR-System-Windows-EXE
+          path: dist
