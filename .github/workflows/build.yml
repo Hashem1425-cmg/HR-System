@@ -1,16 +1,29 @@
-name: Build EXE
-on: [push]
+name: Build EXE for Windows
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
 jobs:
   build:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
-          node-version: 20
-      - run: npm install electron electron-builder
-      - run: npx electron-builder --win --x64 --x86
-      - uses: actions/upload-artifact@v4
+          node-version: '20'
+
+      - name: Build EXE
+        run: |
+          npm install -g nativefier@52.0.0
+          nativefier --name "HRSystem" --platform windows --arch x64 --out dist --overwrite "https://prismatic-beijinho-185d8f.netlify.app"
+
+      - name: Upload EXE
+        uses: actions/upload-artifact@v4
         with:
-          name: HR-System-EXE
-          path: dist/
+          name: HR-System-Windows-EXE
+          path: dist
